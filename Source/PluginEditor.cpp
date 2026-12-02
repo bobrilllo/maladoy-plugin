@@ -140,6 +140,7 @@ MaladoyPrinceEditor::Knob& MaladoyPrinceEditor::addKnob (const char* paramId, co
     k->slider.setSliderStyle (Slider::RotaryHorizontalVerticalDrag);
     k->slider.setTextBoxStyle (Slider::TextBoxBelow, false, 80, 18);
     k->slider.setPopupDisplayEnabled (false, false, this);
+    k->slider.setColour (Slider::textBoxOutlineColourId, Colours::transparentBlack);
     k->label.setText (ru (labelUtf8), dontSendNotification);
     k->label.setJustificationType (Justification::centred);
     k->label.setFont (Font (FontOptions (13.0f, Font::bold)));
@@ -186,7 +187,7 @@ void MaladoyPrinceEditor::timerCallback()
     {
         noteText = t;
         grDisplay = gr;
-        repaint (0, 0, getWidth(), 80);
+        repaint (0, 0, getWidth(), 78);
     }
 }
 
@@ -218,7 +219,8 @@ void MaladoyPrinceEditor::paint (Graphics& g)
     // индикатор компрессии
     g.setColour (dimText);
     g.setFont (Font (FontOptions (11.0f)));
-    g.drawText ("GR " + String (-grDisplay, 1) + " dB", 710, 16, 60, 48, Justification::centred);
+    g.drawText (ru ("Компрессия: ") + String (-grDisplay, 1) + " dB",
+                getWidth() - 220, 56, 196, 18, Justification::centred);
 
     for (auto* s : { &tuneSec, &toneSec, &colorSec, &spaceSec })
     {

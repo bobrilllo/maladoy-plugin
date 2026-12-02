@@ -95,10 +95,10 @@ private:
     void startJump (double P, double rate) noexcept
     {
         const double d = delay[active];
-        double n = std::round ((center - d) / P);
-        if (n == 0.0)
-            n = rate < 0.0 ? 1.0 : (rate > 0.0 ? -1.0 : 0.0);
-        if (n == 0.0)
+        int n = (int) std::lround ((center - d) / P);
+        if (n == 0)
+            n = rate < 0.0 ? 1 : (rate > 0.0 ? -1 : 0);
+        if (n == 0)
             return;
 
         double nd = d + n * P;

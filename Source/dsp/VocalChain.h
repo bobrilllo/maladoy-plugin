@@ -62,8 +62,9 @@ public:
 
     void setParams (const ChainParams& np) noexcept
     {
-        if (filtersDirty || np.lowCutHz != p.lowCutHz || np.mudDb != p.mudDb
-            || np.presenceDb != p.presenceDb || np.airDb != p.airDb)
+        auto changed = [] (float a, float b) { return std::abs (a - b) > 1.0e-6f; };
+        if (filtersDirty || changed (np.lowCutHz, p.lowCutHz) || changed (np.mudDb, p.mudDb)
+            || changed (np.presenceDb, p.presenceDb) || changed (np.airDb, p.airDb))
         {
             // 24 дБ/окт срез низа (две секции Баттерворта 4-го порядка)
             lowCut1.setHighPass (sr, np.lowCutHz, 0.5412);
