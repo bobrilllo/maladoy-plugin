@@ -1,0 +1,59 @@
+name: Build plugin
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  dsp-test:
+    name: DSP offline test (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & run offline test
+        run: |
+          g++ -O2 -std=c++17 -Wall -Wextra -ISource tests/offline_test.cpp -o offline_test
+          ./offline_test 44100
+          ./offline_test 48000
+          ./offline_test 96000
+
+  windows:
+    name: Windows VST3 (FL Studio)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -A x64
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item -Recurse "build/MaladoyPrince_artefacts/Release/VST3/Maladoy Prince.vst3" dist/
+          Copy-Item "build/MaladoyPrince_artefacts/Release/Standalone/Maladoy Prince.exe" dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MaladoyPrince-Windows-VST3
+          path: dist/
+
+  macos:
+    name: macOS VST3/AU (universal)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+      - name: Build
+        run: cmake --build build --config Release --target MaladoyPrince_VST3 MaladoyPrince_AU -- -quiet
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp -R "build/MaladoyPrince_artefacts/Release/VST3/Maladoy Prince.vst3" dist/
+          cp -R "build/MaladoyPrince_artefacts/Release/AU/Maladoy Prince.component" dist/
+          cd dist && zip -qry ../MaladoyPrince-macOS.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MaladoyPrince-macOS
+          path: MaladoyPrince-macOS.zip

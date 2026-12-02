@@ -1,0 +1,11 @@
+build/
+build-*/
+out/
+cmake-build-*/
+.vs/
+.vscode/
+.idea/
+*.wav
+offline_test
+offline_test.exe
+.DS_Store
